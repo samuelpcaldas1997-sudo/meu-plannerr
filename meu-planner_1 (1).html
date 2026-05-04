@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Meu Planner">
+<title>Meu Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAF8;
+    --surface: #FFFFFF;
+    --border: rgba(0,0,0,0.08);
+    --border-md: rgba(0,0,0,0.14);
+    --text: #1A1A18;
+    --text-sec: #6B6B67;
+    --text-ter: #A8A8A3;
+    --teal: #1D9E75;
+    --teal-bg: #E1F5EE;
+    --teal-text: #085041;
+    --blue: #185FA5;
+    --blue-bg: #E6F1FB;
+    --blue-text: #0C447C;
+    --amber-bg: #FAEEDA;
+    --amber-text: #633806;
+    --gray-bg: #F1EFE8;
+    --gray-text: #444441;
+    --coral: #D85A30;
+    --coral-bg: #FAECE7;
+    --coral-text: #712B13;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-pill: 20px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111110;
+      --surface: #1C1C1A;
+      --border: rgba(255,255,255,0.08);
+      --border-md: rgba(255,255,255,0.14);
+      --text: #F0F0EC;
+      --text-sec: #A0A09B;
+      --text-ter: #6A6A65;
+      --teal-bg: #04342C;
+      --teal-text: #9FE1CB;
+      --blue-bg: #042C53;
+      --blue-text: #B5D4F4;
+      --amber-bg: #412402;
+      --amber-text: #FAC775;
+      --gray-bg: #2C2C2A;
+      --gray-text: #D3D1C7;
+      --coral-bg: #4A1B0C;
+      --coral-text: #F5C4B3;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { height: 100%; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100%;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { max-width: 430px; margin: 0 auto; padding-bottom: calc(80px + var(--safe-bottom)); }
+
+  /* HEADER */
+  .header {
+    padding: 56px 20px 0;
+    margin-bottom: 20px;
+  }
+  .header-eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-ter);
+    margin-bottom: 4px;
+  }
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--text);
+    line-height: 1.15;
+  }
+  .header-week {
+    font-size: 13px;
+    color: var(--text-sec);
+    margin-top: 4px;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: var(--surface);
+    border-top: 0.5px solid var(--border);
+    display: flex;
+    padding-bottom: var(--safe-bottom);
+    z-index: 100;
+  }
+  .nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    gap: 3px;
+  }
+  .nav-icon {
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-icon svg { width: 20px; height: 20px; }
+  .nav-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-ter);
+    transition: color .15s;
+  }
+  .nav-btn.active .nav-label { color: var(--teal); }
+  .nav-btn.active svg path, .nav-btn.active svg rect, .nav-btn.active svg circle, .nav-btn.active svg line, .nav-btn.active svg polyline { stroke: var(--teal); }
+
+  /* SCREENS */
+  .screen { display: none; padding: 0 20px; }
+  .screen.active { display: block; }
+
+  /* SECTION */
+  .sec { margin-bottom: 24px; }
+  .sec-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-ter);
+    margin-bottom: 10px;
+  }
+
+  /* FOCUS ITEMS */
+  .focus-list { display: flex; flex-direction: column; gap: 6px; }
+  .focus-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 13px;
+  }
+  .focus-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 0.5px solid var(--border-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500;
+    color: var(--text-sec);
+    flex-shrink: 0;
+  }
+  .focus-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .focus-input::placeholder { color: var(--text-ter); }
+
+  /* DAY CARDS */
+  .day-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .day-card.today { border-color: rgba(29,158,117,0.35); }
+  .day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .day-left { display: flex; align-items: center; gap: 8px; }
+  .day-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .today-pill {
+    font-size: 10px; font-weight: 500;
+    padding: 2px 8px;
+    background: var(--teal-bg);
+    color: var(--teal-text);
+    border-radius: var(--radius-pill);
+  }
+  .day-right { display: flex; align-items: center; gap: 8px; }
+  .day-count { font-size: 12px; color: var(--text-ter); }
+  .chevron {
+    width: 16px; height: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .2s;
+  }
+  .chevron.open { transform: rotate(180deg); }
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+    margin: 0 14px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--teal);
+    border-radius: 1px;
+    transition: width .3s;
+  }
+  .day-body { padding: 8px 14px 12px; }
+  .task-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .task-row:last-of-type { border-bottom: none; }
+  .checkbox {
+    width: 20px; height: 20px;
+    border: 0.5px solid var(--border-md);
+    border-radius: 5px;
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent;
+    transition: all .15s;
+  }
+  .checkbox.done {
+    background: var(--teal-bg);
+    border-color: var(--teal);
+  }
+  .check-svg { width: 11px; height: 11px; display: none; }
+  .checkbox.done .check-svg { display: block; }
+  .task-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    padding: 2px 0;
+  }
+  .task-input::placeholder { color: var(--text-ter); }
+  .task-input.done { text-decoration: line-through; color: var(--text-ter); }
+  .task-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-ter);
+    font-size: 18px;
+    line-height: 1;
+    padding: 0 2px;
+    flex-shrink: 0;
+  }
+  .add-task-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px 0;
+    width: 100%;
+  }
+  .add-icon-box {
+    width: 20px; height: 20px;
+    border: 0.5px dashed var(--border-md);
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .add-task-label { font-size: 13px; color: var(--text-ter); }
+
+  /* MOOD */
+  .mood-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mood-btn {
+    padding: 7px 14px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-sec);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all .15s;
+  }
+  .mood-btn.sel-tranquila { background: var(--teal-bg); color: var(--teal-text); border-color: transparent; }
+  .mood-btn.sel-corrida { background: var(--amber-bg); color: var(--amber-text); border-color: transparent; }
+  .mood-btn.sel-produtiva { background: var(--blue-bg); color: var(--blue-text); border-color: transparent; }
+  .mood-btn.sel-cansativa { background: var(--gray-bg); color: var(--gray-text); border-color: transparent; }
+
+  /* TEXTAREA */
+  .reflect-area {
+    width: 100%;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 13px;
+    font-size: 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    resize: none;
+    outline: none;
+    min-height: 80px;
+    line-height: 1.6;
+  }
+  .reflect-area::placeholder { color: var(--text-ter); }
+
+  /* SAVE BUTTON */
+  .save-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity .15s;
+  }
+  .save-btn:active { opacity: 0.75; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: calc(88px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--teal);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: var(--radius-pill);
+    opacity: 0;
+    transition: opacity .25s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; }
+
+  /* HISTORY */
+  .hist-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .hist-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .hist-week { font-size: 14px; font-weight: 500; color: var(--text); }
+  .hist-mood {
+    font-size: 11px; font-weight: 500;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+  }
+  .hist-stats { font-size: 13px; color: var(--text-sec); margin-bottom: 4px; }
+  .hist-focuses { font-size: 12px; color: var(--text-ter); line-height: 1.6; margin-top: 4px; }
+  .hist-prog { height: 3px; background: var(--border); border-radius: 2px; margin-top: 10px; }
+  .hist-prog-fill { height: 100%; background: var(--teal); border-radius: 2px; }
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-ter);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .empty-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  /* INSTALL BANNER */
+  .install-banner {
+    margin: 0 20px 20px;
+    background: var(--blue-bg);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .install-icon { flex-shrink: 0; margin-top: 1px; }
+  .install-text { font-size: 12px; color: var(--blue-text); line-height: 1.5; }
+  .install-text strong { font-weight: 500; }
+  .install-close {
+    background: none; border: none; cursor: pointer;
+    color: var(--blue-text); font-size: 18px; line-height: 1;
+    flex-shrink: 0; padding: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="header-eyebrow">Planner semanal</div>
+    <div class="header-title" id="header-title">Minha semana</div>
+    <div class="header-week" id="header-week"></div>
+  </div>
+
+  <div class="install-banner" id="install-banner">
+    <div class="install-icon">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M8 1v9M5 7l3 3 3-3M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke="#0C447C" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="install-text">
+      <strong>Adicionar à tela inicial:</strong> toque em Compartilhar no Safari e depois em "Adicionar à Tela de Início" para usar como app.
+    </div>
+    <button class="install-close" onclick="closeInstallBanner()">×</button>
+  </div>
+
+  <!-- SEMANA -->
+  <div class="screen active" id="screen-semana">
+    <div class="sec">
+      <div class="sec-label">3 focos da semana</div>
+      <div class="focus-list" id="focus-list"></div>
+    </div>
+    <div class="sec">
+      <div class="sec-label">Tarefas por dia</div>
+      <div id="days-list"></div>
+    </div>
+    <div class="sec">
+      <button class="save-btn" onclick="saveWeek()">Salvar semana</button>
+    </div>
+  </div>
+
+  <!-- REFLEXÃO -->
+  <div class="screen" id="screen-reflexao">
+    <div class="sec">
+      <div class="sec-label">Como foi a semana?</div>
+      <div class="mood-grid" id="mood-grid">
+        <button class="mood-btn" onclick="setMood('tranquila')">Tranquila</button>
+        <button class="mood-btn" onclick="setMood('corrida')">Corrida</button>
+        <button class="mood-btn" onclick="setMood('produtiva')">Produtiva</button>
+        <button class="mood-btn" onclick="setMood('cansativa')">Cansativa</button>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-label">O que funcionou bem?</div>
+      <textarea class="reflect-area" id="reflect-good" placeholder="Anote aqui..."></textarea>
+    </div>
+    <div class="sec">
+      <div class="sec-label">O que eu mudaria?</div>
+      <textarea class="reflect-area" id="reflect-change" placeholder="Anote aqui..."></textarea>
+    </div>
+    <div class="sec">
+      <div class="sec-label">Revisão de domingo</div>
+      <div class="focus-list">
+        <div class="focus-item">
+          <div class="focus-num">1</div>
+          <input class="focus-input" id="sq1" placeholder="O que está confirmado essa semana?">
+        </div>
+        <div class="focus-item">
+          <div class="focus-num">2</div>
+          <input class="focus-input" id="sq2" placeholder="O que eu quero avançar?">
+        </div>
+        <div class="focus-item">
+          <div class="focus-num">3</div>
+          <input class="focus-input" id="sq3" placeholder="O que posso ignorar sem culpa?">
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <button class="save-btn" onclick="saveReflection()">Salvar reflexão</button>
+    </div>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div class="screen" id="screen-historico">
+    <div class="sec">
+      <div class="sec-label">Semanas anteriores</div>
+      <div id="history-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="showScreen('semana',this)">
+    <div class="nav-icon">
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="4" width="16" height="14" rx="2" stroke="var(--text-ter)" stroke-width="1.2"/>
+        <path d="M6 2v4M14 2v4M2 9h16" stroke="var(--text-ter)" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="7" cy="13" r="1" fill="var(--text-ter)"/>
+        <circle cx="10" cy="13" r="1" fill="var(--text-ter)"/>
+        <circle cx="13" cy="13" r="1" fill="var(--text-ter)"/>
+      </svg>
+    </div>
+    <span class="nav-label">Semana</span>
+  </button>
+  <button class="nav-btn" onclick="showScreen('reflexao',this)">
+    <div class="nav-icon">
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 4h12v10H4zM4 7h12M4 10h8" stroke="var(--text-ter)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M13 14l1.5 3L16 14" stroke="var(--text-ter)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="nav-label">Reflexão</span>
+  </button>
+  <button class="nav-btn" onclick="showScreen('historico',this)">
+    <div class="nav-icon">
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 3a7 7 0 100 14A7 7 0 0010 3z" stroke="var(--text-ter)" stroke-width="1.2"/>
+        <path d="M10 6v4l3 2" stroke="var(--text-ter)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="nav-label">Histórico</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DAYS = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+
+function getWeekKey(d) {
+  const dt = d || new Date();
+  const day = dt.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  const mon = new Date(dt);
+  mon.setDate(dt.getDate() + diff);
+  return mon.toISOString().slice(0, 10);
+}
+
+function getWeekLabel(key) {
+  const mon = new Date(key + 'T12:00:00');
+  const sun = new Date(mon);
+  sun.setDate(mon.getDate() + 6);
+  const fmt = d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  return fmt(mon) + ' — ' + fmt(sun);
+}
+
+function getTodayIndex() {
+  const d = new Date().getDay();
+  return d === 0 ? 6 : d - 1;
+}
+
+const weekKey = getWeekKey();
+const defaultState = () => ({
+  focuses: ['', '', ''],
+  days: DAYS.map(() => ({ tasks: [], open: false })),
+  mood: '',
+  reflectGood: '',
+  reflectChange: '',
+  sq1: '', sq2: '', sq3: ''
+});
+
+let state = defaultState();
+
+function load() {
+  try {
+    const raw = localStorage.getItem('planner_' + weekKey);
+    if (raw) state = Object.assign(defaultState(), JSON.parse(raw));
+  } catch(e) {}
+}
+
+function save() {
+  localStorage.setItem('planner_' + weekKey, JSON.stringify(state));
+}
+
+load();
+
+document.getElementById('header-week').textContent = getWeekLabel(weekKey);
+
+// BANNER
+function closeInstallBanner() {
+  document.getElementById('install-banner').style.display = 'none';
+  localStorage.setItem('install_banner_closed', '1');
+}
+if (localStorage.getItem('install_banner_closed') || window.navigator.standalone) {
+  document.getElementById('install-banner').style.display = 'none';
+}
+
+// NAV
+function showScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'reflexao') loadReflectionUI();
+  if (name === 'historico') renderHistory();
+}
+
+// FOCUSES
+function renderFocuses() {
+  const el = document.getElementById('focus-list');
+  el.innerHTML = '';
+  const placeholders = ['Compromisso mais importante', 'Tarefa que não pode esperar', 'Algo para mim'];
+  state.focuses.forEach((v, i) => {
+    const row = document.createElement('div');
+    row.className = 'focus-item';
+    row.innerHTML = `<div class="focus-num">${i + 1}</div><input class="focus-input" placeholder="${placeholders[i]}" value="${escHtml(v)}">`;
+    row.querySelector('input').addEventListener('input', e => { state.focuses[i] = e.target.value; });
+    el.appendChild(row);
+  });
+}
+
+// DAYS
+function renderDays() {
+  const el = document.getElementById('days-list');
+  el.innerHTML = '';
+  const today = getTodayIndex();
+  state.days.forEach((day, di) => {
+    const isToday = di === today;
+    const total = day.tasks.length;
+    const done = day.tasks.filter(t => t.done).length;
+    const pct = total > 0 ? Math.round(done / total * 100) : 0;
+    const isOpen = day.open !== false;
+
+    const card = document.createElement('div');
+    card.className = 'day-card' + (isToday ? ' today' : '');
+
+    card.innerHTML = `
+      <div class="day-header" onclick="toggleDay(${di})">
+        <div class="day-left">
+          <span class="day-name">${DAYS[di]}</span>
+          ${isToday ? '<span class="today-pill">hoje</span>' : ''}
+        </div>
+        <div class="day-right">
+          ${total > 0 ? `<span class="day-count">${done}/${total}</span>` : ''}
+          <div class="chevron${isOpen ? ' open' : ''}">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <polyline points="2,4 6,8 10,4" stroke="var(--text-ter)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      ${total > 0 ? `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>` : ''}
+      <div class="day-body" id="day-body-${di}" style="${isOpen ? '' : 'display:none'}"></div>
+    `;
+    el.appendChild(card);
+    renderTasks(di);
+  });
+}
+
+function toggleDay(di) {
+  state.days[di].open = !state.days[di].open;
+  renderDays();
+}
+
+function renderTasks(di) {
+  const body = document.getElementById('day-body-' + di);
+  if (!body) return;
+  body.innerHTML = '';
+  state.days[di].tasks.forEach((task, ti) => {
+    const row = document.createElement('div');
+    row.className = 'task-row';
+    row.innerHTML = `
+      <div class="checkbox${task.done ? ' done' : ''}" onclick="toggleTask(${di},${ti})">
+        <svg class="check-svg" viewBox="0 0 11 11" fill="none">
+          <polyline points="1.5,5.5 4.5,8.5 9.5,2.5" stroke="${getComputedStyle(document.documentElement).getPropertyValue('--teal').trim() || '#1D9E75'}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <input class="task-input${task.done ? ' done' : ''}" placeholder="Adicionar tarefa..." value="${escHtml(task.text || '')}">
+      <button class="task-del" onclick="deleteTask(${di},${ti})">×</button>
+    `;
+    row.querySelector('input').addEventListener('input', e => { state.days[di].tasks[ti].text = e.target.value; });
+    body.appendChild(row);
+  });
+
+  const addBtn = document.createElement('button');
+  addBtn.className = 'add-task-btn';
+  addBtn.innerHTML = `
+    <div class="add-icon-box">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+        <line x1="5" y1="1" x2="5" y2="9" stroke="var(--text-ter)" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="1" y1="5" x2="9" y2="5" stroke="var(--text-ter)" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span class="add-task-label">Adicionar tarefa</span>
+  `;
+  addBtn.onclick = () => addTask(di);
+  body.appendChild(addBtn);
+}
+
+function toggleTask(di, ti) {
+  state.days[di].tasks[ti].done = !state.days[di].tasks[ti].done;
+  renderDays();
+}
+
+function deleteTask(di, ti) {
+  state.days[di].tasks.splice(ti, 1);
+  renderDays();
+}
+
+function addTask(di) {
+  state.days[di].tasks.push({ text: '', done: false });
+  state.days[di].open = true;
+  renderDays();
+  setTimeout(() => {
+    const body = document.getElementById('day-body-' + di);
+    if (body) {
+      const inputs = body.querySelectorAll('.task-input');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    }
+  }, 50);
+}
+
+// MOOD
+function setMood(m) {
+  state.mood = m;
+  document.querySelectorAll('.mood-btn').forEach(b => {
+    b.className = 'mood-btn';
+    if (b.textContent.trim().toLowerCase() === m) b.className = 'mood-btn sel-' + m;
+  });
+}
+
+// REFLECTION
+function loadReflectionUI() {
+  document.getElementById('reflect-good').value = state.reflectGood || '';
+  document.getElementById('reflect-change').value = state.reflectChange || '';
+  document.getElementById('sq1').value = state.sq1 || '';
+  document.getElementById('sq2').value = state.sq2 || '';
+  document.getElementById('sq3').value = state.sq3 || '';
+  if (state.mood) setMood(state.mood);
+}
+
+function saveReflection() {
+  state.reflectGood = document.getElementById('reflect-good').value;
+  state.reflectChange = document.getElementById('reflect-change').value;
+  state.sq1 = document.getElementById('sq1').value;
+  state.sq2 = document.getElementById('sq2').value;
+  state.sq3 = document.getElementById('sq3').value;
+  save();
+  showToast('Reflexão salva!');
+}
+
+function saveWeek() {
+  save();
+  showToast('Semana salva!');
+}
+
+// HISTORY
+function renderHistory() {
+  const el = document.getElementById('history-list');
+  el.innerHTML = '';
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('planner_')) keys.push(k.replace('planner_', ''));
+  }
+  const past = keys.filter(k => k !== weekKey).sort().reverse();
+
+  if (!past.length) {
+    el.innerHTML = `<div class="empty-state"><span class="empty-icon">📖</span>Nenhuma semana salva ainda.<br>Complete a semana atual e salve!</div>`;
+    return;
+  }
+
+  const moodColors = {
+    tranquila: { bg: 'var(--teal-bg)', color: 'var(--teal-text)' },
+    corrida: { bg: 'var(--amber-bg)', color: 'var(--amber-text)' },
+    produtiva: { bg: 'var(--blue-bg)', color: 'var(--blue-text)' },
+    cansativa: { bg: 'var(--gray-bg)', color: 'var(--gray-text)' }
+  };
+
+  past.forEach(k => {
+    try {
+      const data = JSON.parse(localStorage.getItem('planner_' + k));
+      const total = data.days.reduce((s, d) => s + (d.tasks ? d.tasks.length : 0), 0);
+      const done = data.days.reduce((s, d) => s + (d.tasks ? d.tasks.filter(t => t.done).length : 0), 0);
+      const pct = total > 0 ? Math.round(done / total * 100) : 0;
+      const focuses = (data.focuses || []).filter(f => f && f.trim()).slice(0, 2);
+      const mc = data.mood && moodColors[data.mood] ? moodColors[data.mood] : null;
+
+      const card = document.createElement('div');
+      card.className = 'hist-card';
+      card.innerHTML = `
+        <div class="hist-top">
+          <span class="hist-week">${getWeekLabel(k)}</span>
+          ${mc ? `<span class="hist-mood" style="background:${mc.bg};color:${mc.color}">${data.mood}</span>` : ''}
+        </div>
+        <div class="hist-stats">${total > 0 ? `${done} de ${total} tarefas concluídas · ${pct}%` : 'Sem tarefas registradas'}</div>
+        ${focuses.length ? `<div class="hist-focuses">${focuses.map(f => '· ' + f).join('<br>')}</div>` : ''}
+        ${total > 0 ? `<div class="hist-prog"><div class="hist-prog-fill" style="width:${pct}%"></div></div>` : ''}
+      `;
+      el.appendChild(card);
+    } catch(e) {}
+  });
+}
+
+// TOAST
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// UTILS
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// INIT
+renderFocuses();
+renderDays();
+
+// Auto-open today
+const todayIdx = getTodayIndex();
+if (!state.days[todayIdx].open && state.days[todayIdx].tasks.length === 0) {
+  state.days[todayIdx].open = true;
+  renderDays();
+}
+</script>
+</body>
+</html>
